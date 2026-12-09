@@ -17,7 +17,9 @@ use Emeq\ExactApi\Http\Request\Read\GetFinancialPeriods;
 use Emeq\ExactApi\Http\Request\Read\GetGlAccounts;
 use Emeq\ExactApi\Http\Request\Read\GetJournals;
 use Emeq\ExactApi\Http\Request\Read\GetMe;
+use Emeq\ExactApi\Http\Request\Read\GetPayments;
 use Emeq\ExactApi\Http\Request\Read\GetPurchaseEntries;
+use Emeq\ExactApi\Http\Request\Read\GetReceivables;
 use Emeq\ExactApi\Http\Request\Read\GetRelations;
 use Emeq\ExactApi\Http\Request\Read\GetSalesEntries;
 use Emeq\ExactApi\Http\Request\Read\GetVatCodes;
@@ -571,6 +573,23 @@ it('GetBankEntries owns the financialtransaction path', function (): void {
 it('GetCashEntries owns the financialtransaction path', function (): void {
     expect((new GetCashEntries())->resolveEndpoint())->toBe('/financialtransaction/CashEntries')
         ->and((new GetCashEntries())->query()->all())->toBe([]);
+});
+
+it('GetReceivables owns the cashflow path', function (): void {
+    $request = new GetReceivables(['$filter' => 'EntryNumber eq 1', '$select' => 'EntryNumber,Status']);
+
+    expect($request->getMethod())->toBe(Method::GET)
+        ->and($request->resolveEndpoint())->toBe('/cashflow/Receivables')
+        ->and($request->query()->all())->toBe(['$filter' => 'EntryNumber eq 1', '$select' => 'EntryNumber,Status']);
+});
+
+it('GetPayments owns the cashflow path', function (): void {
+    $request = new GetPayments(['$filter' => 'EntryNumber eq 1']);
+
+    expect($request->getMethod())->toBe(Method::GET)
+        ->and($request->resolveEndpoint())->toBe('/cashflow/Payments')
+        ->and($request->query()->all())->toBe(['$filter' => 'EntryNumber eq 1'])
+        ->and((new GetPayments())->query()->all())->toBe([]);
 });
 
 it('GetFinancialPeriods passes the query through', function (): void {
